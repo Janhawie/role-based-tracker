@@ -62,3 +62,10 @@ export const loginUser = async (req, res, next) => {
     next(error);
   }
 };
+
+// @desc    Get the currently authenticated user's profile
+// @route   GET /api/auth/me
+// @access  Private
+export const getMe = async (req, res) => {
+  res.json(req.user.toSafeObject());
+};
