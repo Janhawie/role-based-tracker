@@ -1,4 +1,5 @@
 import Task from "../models/Task.js";
+import { logActivity } from "../utils/logActivity.js";
 
 // @desc    Create a new task for the logged-in user
 // @route   POST /api/tasks
@@ -18,6 +19,8 @@ export const createTask = async (req, res, next) => {
       status,
       owner: req.user._id,
     });
+
+    await logActivity(req.user._id, "task_created", `Created task "${task.title}"`);
 
     res.status(201).json(task);
   } catch (error) {
@@ -73,6 +76,9 @@ export const updateTask = async (req, res, next) => {
     if (status !== undefined) task.status = status;
 
     const updatedTask = await task.save();
+
+    await logActivity(req.user._id, "task_updated", `Updated task "${updatedTask.title}"`);
+
     res.json(updatedTask);
   } catch (error) {
     next(error);
@@ -92,6 +98,9 @@ export const deleteTask = async (req, res, next) => {
     }
 
     await task.deleteOne();
+
+    await logActivity(req.user._id, "task_deleted", `Deleted task "${task.title}"`);
+
     res.json({ message: "Task deleted successfully", _id: req.params.id });
   } catch (error) {
     next(error);

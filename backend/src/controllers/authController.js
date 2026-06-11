@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import generateToken from "../utils/generateToken.js";
+import { logActivity } from "../utils/logActivity.js";
 
 // @desc    Register a new user
 // @route   POST /api/auth/register
@@ -53,6 +54,8 @@ export const loginUser = async (req, res, next) => {
       res.status(403);
       throw new Error("Your account has been deactivated. Please contact an administrator.");
     }
+
+    await logActivity(user._id, "login", `${user.name} logged in`);
 
     res.json({
       ...user.toSafeObject(),
